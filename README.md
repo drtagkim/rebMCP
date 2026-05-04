@@ -19,37 +19,49 @@
 
 ---
 
-## 🚀 설치 및 사용 방법 (로컬 구동 방식)
+## 🚀 설치 및 클라이언트 연동 가이드
 
-### 1. 파이썬 환경 설정
+현재 이 서버는 Google Cloud Run에 원격(SSE) 방식으로 배포되어 있습니다.
+소스 코드를 별도로 다운로드하거나 파이썬 환경을 구성할 필요 없이, **`npx` 명령어**를 통해 간편하게 클라이언트와 연동할 수 있습니다. (※ Node.js 설치 필수)
 
-```bash
-# 저장소 클론
-git clone https://github.com/drtagkim/rebMCP.git
-cd rebMCP
+각 MCP 클라이언트(Claude Desktop, Antigravity 등)의 설정 파일에 사용하는 운영체제(OS)에 맞춰 아래 JSON 내용을 추가하세요.
 
-# 가상환경 생성 및 의존성 설치
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-```
+### 🍎 Mac / Linux 환경
 
-### 2. 클라이언트 연동 가이드
-
-이 서버는 `stdio`를 통해 로컬에서 실행하거나 `sse` 방식을 통해 원격으로 구동할 수 있습니다.
-아래는 가장 일반적인 로컬(stdio) 구동 방식의 설정 방법입니다.
-
-#### 🤖 Claude Desktop 사용자
-
-Claude Desktop 설정 파일(`~/Library/Application Support/Claude/claude_desktop_config.json`)을 열고 아래 내용을 추가하세요.
+Mac 환경에서는 `npx` 명령어 위치와 `PATH` 환경 변수가 필요할 수 있습니다.
 
 ```json
 {
   "mcpServers": {
     "rebMCP": {
-      "command": "/절대경로/rebMCP/venv/bin/python",
+      "command": "/opt/homebrew/bin/npx",
       "args": [
-        "/절대경로/rebMCP/server.py"
+        "-y",
+        "mcp-remote",
+        "https://rebmcp-mjccjpapta-du.a.run.app/sse"
+      ],
+      "env": {
+        "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+        "REB_API_KEY": "발급받은_인증키_여기에_입력"
+      }
+    }
+  }
+}
+```
+
+### 🪟 Windows 환경
+
+Windows 환경에서는 명령어 호출 시 확장자가 포함된 `npx.cmd`를 사용해야 합니다.
+
+```json
+{
+  "mcpServers": {
+    "rebMCP": {
+      "command": "C:\\Program Files\\nodejs\\npx.cmd",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://rebmcp-mjccjpapta-du.a.run.app/sse"
       ],
       "env": {
         "REB_API_KEY": "발급받은_인증키_여기에_입력"
@@ -58,42 +70,18 @@ Claude Desktop 설정 파일(`~/Library/Application Support/Claude/claude_deskto
   }
 }
 ```
-
-#### ⚡️ Antigravity 사용자
-
-Antigravity 워크스페이스 설정 파일(`~/.gemini/antigravity/mcp_config.json`)을 열고 아래와 같이 구성하세요.
-
-```json
-{
-  "mcpServers": {
-    "rebMCP": {
-      "command": "/절대경로/rebMCP/venv/bin/python",
-      "args": [
-        "/절대경로/rebMCP/server.py"
-      ],
-      "env": {
-        "REB_API_KEY": "발급받은_인증키_여기에_입력"
-      }
-    }
-  }
-}
-```
-
-> 💡 **참고**: 만약 Cloud Run 등 원격 컨테이너(`sse` 방식)로 배포하셨다면, 클라이언트 설정의 `env`가 아니라 **해당 클라우드 플랫폼 자체의 환경변수 설정**에 `REB_API_KEY`를 주입해야 합니다. (클라이언트는 `npx mcp-remote <URL>`만 담당합니다.)
+> 💡 **주의**: 만약 `command` 경로가 다르다면 본인 PC의 Node.js 설치 경로에 맞춰 수정해 주세요.
 
 ---
 
-## ☁️ Cloud Run 배포 (선택 사항)
+## 👨‍💻 Developer & Reference
 
-서버를 Google Cloud Run에 배포하여 원격(SSE)으로 사용하실 분들은 다음 명령어를 참고하세요.
+**Data Wise Lab Co.**  
+대표이사 김태경 (경희대학교 빅데이터응용학과 교수)  
+*2026년 5월*
 
-```bash
-# gcloud CLI를 사용하여 소스 코드에서 바로 배포 (환경변수 주입 필수)
-gcloud run deploy rebmcp \
-  --source . \
-  --region asia-northeast3 \
-  --set-env-vars REB_API_KEY="여기에_키_입력" \
-  --allow-unauthenticated
-```
+> ⚠️ 이 MCP는 부동산원 데이터 거버넌스 관련 프로젝트의 결과물 중 하나입니다. 본 MCP는 한국부동산원의 공식 MCP가 아님을 알려드립니다.
+> ⚠️ **Notice**: This cloud-hosted server may be suspended or shut down at any time without prior notice.
 
-배포 후 생성된 URL 끝에 `/sse`를 붙여 클라이언트(예: `mcp-remote`)에 연결하면 됩니다.
+### Reference
+T. Kim. (2026). *rebMCP: A Model Context Protocol Server for Korea Real Estate Board (REB) Statistics OpenAPI*. GitHub repository. https://github.com/drtagkim/rebMCP
